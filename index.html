@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Point</title>
+<meta name="claude:search" content="A landscape phone home screen in blue cyberpunk glass around a holographic wireframe sphere called Point. Swipe or tap edge tabs for messages, search and tools, double tap the lower left tab to sleep the sphere and show app slots, and type on the built-in glass keyboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111214">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--aq:#3ff6ff;--nb:#1f8bff;--tx:#dffcff;--glass:linear-gradient(135deg,rgba(120,240,255,.16),rgba(20,100,220,.10) 45%,rgba(3,30,60,.55));--ta:pan-y}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#111214;color:var(--tx);font:13px/1.35 Rajdhani,"Segoe UI",Roboto,sans-serif}
+#stage{position:fixed;left:0;top:0;overflow:hidden;transform-origin:0 0;background:radial-gradient(ellipse at 50% 55%,#07395a 0,#031a2e 45%,#010912 100%)}
+.glass{background:var(--glass);border:1px solid rgba(90,240,255,.45);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 0 18px rgba(31,139,255,.35),inset 0 0 22px rgba(63,246,255,.12),inset 0 1px 0 rgba(255,255,255,.3)}
+button,a.btn{font:inherit;color:var(--tx);text-decoration:none;border:1px solid rgba(90,240,255,.4);background:var(--glass);border-radius:12px;padding:8px 10px;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;touch-action:manipulation}
+button:active,a.btn:active,.on{background:rgba(63,246,255,.3)!important;box-shadow:0 0 16px var(--aq)}
+input{font:inherit;font-size:15px;color:var(--tx);background:rgba(2,20,38,.7);border:1px solid rgba(90,240,255,.4);border-radius:12px;padding:9px 11px;width:100%;min-width:0;outline:none;user-select:text;-webkit-user-select:text}
+input:focus{box-shadow:0 0 14px var(--nb)}
+svg.i{width:22px;height:22px;fill:none;stroke:var(--aq);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--aq));flex:none}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600&family=Chakra+Petch:wght@400;500&display=swap">
+</head>
+<body>
+<div id="stage">
+<style>
+#grid{position:absolute;inset:0;opacity:.13;background-image:linear-gradient(var(--aq) 1px,transparent 1px),linear-gradient(90deg,var(--aq) 1px,transparent 1px);background-size:38px 38px;-webkit-mask:radial-gradient(ellipse,#000,transparent 75%);mask:radial-gradient(ellipse,#000,transparent 75%)}
+#track{position:absolute;inset:0;display:flex;touch-action:none;transition:transform .55s cubic-bezier(.16,1,.3,1)}
+.page{position:relative;flex:none;height:100%}
+#brain{width:100%;height:100%;display:block}
+#name{position:absolute;left:0;right:0;bottom:12px;text-align:center;letter-spacing:.55em;font-size:11px;color:var(--aq);text-shadow:0 0 8px var(--aq);transition:opacity .6s}
+#clock{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:22px;font-weight:300;letter-spacing:.14em;text-shadow:0 0 10px var(--nb);pointer-events:none}
+#dots{position:absolute;bottom:3px;left:0;right:0;display:flex;justify-content:center;gap:6px;pointer-events:none}
+#dots i{width:16px;height:2px;background:rgba(63,246,255,.3)}#dots i.a{background:var(--aq);box-shadow:0 0 6px var(--aq)}
+#deck{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:40px 60px 20px}
+#tiles{display:flex;gap:11px;flex-wrap:wrap;justify-content:center}
+.tile{width:58px;height:58px;border-radius:15px;flex-direction:column;gap:3px;font-size:10px;padding:4px}
+#dials{display:flex;gap:22px}
+.dial{width:112px;height:112px;position:relative;text-align:center}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--aq)}
+.dial svg g{transform-origin:50px 50px;animation:sp 14s linear infinite}.dial svg g+g{animation-duration:9s;animation-direction:reverse}
+.dial div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;font-size:19px}.dial small{font-size:10px;color:var(--aq);letter-spacing:.15em}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<div id="grid"></div>
+<div id="track">
+ <section class="page" id="home">
+  <canvas id="brain" aria-label="Point brain"></canvas>
+  <div id="clock">00:00</div>
+  <div id="name">T H E &nbsp; P O I N T</div>
+ </section>
+ <section class="page" id="deck">
+  <div id="tiles"></div>
+  <div id="dials"></div>
+ </section>
+</div>
+<div id="dots"><i class="a"></i><i></i></div>
+
+<style>
+.tab{position:absolute;z-index:3;touch-action:none;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;letter-spacing:.22em;color:var(--aq);cursor:pointer;text-shadow:0 0 6px var(--aq)}
+.side{width:30px;height:31%;writing-mode:vertical-rl}
+.side.r{right:0;border-radius:14px 0 0 14px;border-right:0}.side.l{left:0;border-radius:0 14px 14px 0;border-left:0}
+.top{top:0;width:29%;height:28px;border-top:0}
+#tD2{left:0;clip-path:polygon(0 0,100% 0,88% 100%,0 100%)}
+#tD1{right:0;clip-path:polygon(0 0,100% 0,100% 100%,12% 100%)}
+.tab.glass{animation:br 3.2s ease-in-out infinite}
+@keyframes br{50%{box-shadow:0 0 28px rgba(63,246,255,.75),inset 0 0 18px rgba(63,246,255,.4)}}
+#scrim{position:absolute;inset:0;z-index:4;background:rgba(0,8,16,.45);opacity:0;pointer-events:none;transition:opacity .35s}
+.panel{position:absolute;z-index:5;border-radius:20px;display:flex;flex-direction:column;visibility:hidden;transition:transform .5s cubic-bezier(.16,1,.3,1),visibility 0s .5s}
+.panel.open{visibility:visible;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.panel header{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 6px 14px;letter-spacing:.2em;font-weight:700;color:var(--aq);touch-action:none;border-bottom:1px solid rgba(90,240,255,.25)}
+.panel header button{width:30px;height:30px;padding:0}
+.body{overflow-y:auto;overflow-x:hidden;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
+.body>*{flex:none}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.g3>*{flex-direction:column;font-size:11px;gap:4px;min-width:0}
+.row{display:flex;gap:7px}.row>input{flex:1}
+.card{display:flex;gap:9px;align-items:center;padding:9px 11px;border-radius:12px;border:1px solid rgba(90,240,255,.3);background:rgba(20,120,200,.18);touch-action:var(--ta);overflow-wrap:anywhere}
+.note{font-size:11px;color:#8fd6e6}
+</style>
+<div class="tab top glass" id="tD2" data-p="pD2">DASHBOARD 2</div>
+<div class="tab top glass" id="tD1" data-p="pD1">DASHBOARD 1</div>
+<div class="tab side l glass" id="t3" data-p="p3" style="top:17%">TERMINAL 3</div>
+<div class="tab side l glass" id="tSleep" style="top:57%">SLEEP BOX</div>
+<div class="tab side r glass" id="t1" data-p="p1" style="top:17%">TERMINAL 1</div>
+<div class="tab side r glass" id="t2" data-p="p2" style="top:57%">TERMINAL 2</div>
+<div id="scrim"></div>
+
+<div class="panel glass" id="p1" data-d="r"><header>T1 · COMMS<button class="x" aria-label="Close">✕</button></header><div class="body">
+ <div class="g3"><a class="btn" href="sms:" data-ic="msg">Messages</a><a class="btn" href="mailto:" data-ic="mail">Mail</a><a class="btn" href="https://web.whatsapp.com/" target="_blank" rel="noopener" data-ic="chat">WhatsApp</a></div>
+ <div class="row"><input id="alertIn" placeholder="Add your own alert" maxlength="80"><button id="alertAdd">Add</button></div>
+ <div id="alerts" style="display:flex;flex-direction:column;gap:7px"></div>
+ <div class="note">Swipe an alert sideways to flick it away. These are your own alerts; a web app can't read the phone's notifications.</div>
+</div></div>
+
+<div class="panel glass" id="p2" data-d="r"><header>T2 · PHONE<button class="x" aria-label="Close">✕</button></header><div class="body">
+ <div class="g3">
+  <button id="torch" data-ic="torch">Torch</button>
+  <button id="camBtn" data-ic="cam">Camera</button>
+  <button id="full" data-ic="full">Full screen</button>
+  <button id="snd" data-ic="snd">Sound</button>
+  <button id="hap" data-ic="hap">Haptics</button>
+  <button id="timer" data-ic="timer">Timer 1:00</button>
+ </div>
+ <input type="file" id="camFile" accept="image/*" capture="environment" hidden>
+ <img id="shot" alt="Last photo" hidden style="width:100%;border-radius:12px">
+ <div class="row"><input id="num" type="tel" placeholder="Phone number"><a class="btn" id="call" href="tel:">Call</a></div>
+ <div class="note">APP SETTINGS</div>
+ <label class="note">Touch ring size <input type="range" id="ringSize" min="80" max="180" value="124"></label>
+ <label class="note">Brain spin <input type="range" id="spin" min="0" max="30" value="8"></label>
+</div></div>
+
+<div class="panel glass" id="p3" data-d="l"><header>T3 · SEARCH<button class="x" aria-label="Close">✕</button></header><div class="body">
+ <input id="q" type="search" enterkeyhint="search" placeholder="Search everything">
+ <div class="g3" id="engines"></div>
+ <a class="btn" id="go" target="_blank" rel="noopener" href="https://www.google.com/">Search Google</a>
+ <div id="local" style="display:flex;flex-direction:column;gap:7px"></div>
+</div></div>
+
+<div class="panel glass" id="pD1" data-d="t"><header>DASHBOARD 1 · STATUS<button class="x" aria-label="Close">✕</button></header><div class="body">
+ <div id="date" style="font-size:17px"></div>
+ <div class="g3"><div class="card">Battery<b id="bat">--</b></div><div class="card">Network<b id="net">--</b></div><div class="card">Uptime<b id="up">0:00</b></div></div>
+</div></div>
+
+<div class="panel glass" id="pD2" data-d="t"><header>DASHBOARD 2 · TASKS<button class="x" aria-label="Close">✕</button></header><div class="body">
+ <div class="row"><input id="taskIn" placeholder="New task" maxlength="80"><button id="taskAdd">Add</button></div>
+ <div id="tasks" style="display:flex;flex-direction:column;gap:7px"></div>
+</div></div>
+
+<style>
+#ring{position:absolute;z-index:20;pointer-events:none;opacity:0;left:0;top:0;transition:opacity .35s}
+#ring svg{width:100%;height:100%;fill:none;stroke:var(--aq);filter:drop-shadow(0 0 5px var(--aq));transform:scale(.4);transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+#ring.on{opacity:1;background:none!important;box-shadow:none}#ring.on svg{transform:scale(1)}
+#ring g{transform-origin:50px 50px;animation:sp 2.6s linear infinite}#ring g+g{animation-duration:1.5s;animation-direction:reverse}
+#light{position:absolute;inset:0;z-index:30;background:#fff;color:#000;display:none;align-items:flex-end;justify-content:center;padding:14px}
+#toast{position:absolute;z-index:25;left:50%;bottom:34px;transform:translate(-50%,20px);padding:7px 14px;border-radius:20px;opacity:0;pointer-events:none;transition:.3s;white-space:nowrap}
+#toast.s{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<div id="toast" class="glass" role="status"></div>
+<div id="light">Screen light · tap to close</div>
+<div id="ring"><svg viewBox="0 0 100 100">
+ <g><circle cx="50" cy="50" r="47" stroke-width="1.5" stroke-dasharray="52 22"/></g>
+ <g><circle cx="50" cy="50" r="40" stroke-width="3.5" stroke-dasharray="1.5 5"/><path d="M50 4v12M50 84v12M4 50h12M84 50h12" stroke-width="1"/></g>
+ <circle cx="50" cy="50" r="31" stroke-width=".7" opacity=".7"/></svg></div>
+</div>
+<link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="theme.css">
+<script src="orb.js"></script>
+<script src="app.js"></script>
+<script src="glass.js"></script>
+<script src="custom.js"></script>
+<script src="more.js"></script>
+<script src="boot.js"></script>
+<script src="kb.js"></script>
+</body>
+</html>
